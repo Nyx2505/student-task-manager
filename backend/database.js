@@ -1,10 +1,15 @@
-
 const Database = require('better-sqlite3');
 const path = require('path');
+const fs = require('fs');
 
-// Create or connect to SQLite database
+// Determine database location
 const dbPath = process.env.DB_PATH || path.join(__dirname, 'tasks.db');
 
+// Create directory if it does not exist
+const dbDirectory = path.dirname(dbPath);
+fs.mkdirSync(dbDirectory, { recursive: true });
+
+// Create or connect to SQLite database
 const db = new Database(dbPath);
 
 // Create tasks table if it doesn't exist

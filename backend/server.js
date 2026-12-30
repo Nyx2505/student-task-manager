@@ -1,6 +1,7 @@
 
 const express = require('express');
 const cors = require('cors');
+const path = require('path');
 require('dotenv').config();
 
 const db = require('./database');
@@ -9,6 +10,12 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
+// Serve React frontend in production
+if (process.env.NODE_ENV === 'production') {
+    const frontendPath = path.join(__dirname, '../frontend/dist');
+
+    app.use(express.static(frontendPath));
+}
 
 // Insert initial tasks if database is empty
 const count = db.prepare(
@@ -119,7 +126,14 @@ app.delete('/api/tasks/:id', (req, res) => {
         message: 'Task deleted successfully'
     });
 });
-
+// Handle frontend routes in production
+if (process.env.NODE_ENV === 'production') {
+    app.get(/.*/, (req, res) => {
+        res.sendFile(
+            path.join(__dirname, '../frontend/dist/index.html')
+        );
+    });
+}
 // Start server
 
 const PORT = process.env.PORT || 5000;
